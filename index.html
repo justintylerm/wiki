@@ -123,10 +123,12 @@
         .feed-post-gallery-slide{flex:0 0 calc(100% - 36px);min-width:0;margin:0;overflow:hidden;background:#e8e8e4;border-radius:10px;scroll-snap-align:start;scroll-snap-stop:always}
         .feed-post-gallery-slide img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:inherit;user-select:none;-webkit-user-drag:none}
         .app-close{display:grid;place-items:center;text-decoration:none}
-        .app-content{padding-top:42px;overflow-wrap:anywhere}
+        .app-content{--app-link-gap:clamp(30px,4vw,58px);padding-top:42px;overflow-wrap:anywhere}
         .app-title{max-width:23ch}
         .app-body p,.app-link{max-width:54ch}
-        .app-link{margin-top:clamp(30px,4vw,58px)}
+        .app-link{margin-top:var(--app-link-gap)}
+        /* Reserve the link's gap and one line of copy when visuals follow the body directly. */
+        .app-body:has(+ .feed-post-gallery) > p:last-child{padding-bottom:calc(var(--app-link-gap) + 1lh)}
         .app-link a{color:var(--text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
         .app-content .feed-post-gallery{margin-top:22px}
         .app-content .feed-post-gallery-slide{flex-basis:100%}
