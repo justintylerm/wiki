@@ -127,8 +127,8 @@
         .app-title{max-width:23ch}
         .app-body p,.app-link{max-width:54ch}
         .app-link{margin-top:var(--app-link-gap)}
-        /* Reserve the link's gap and one line of copy when visuals follow the body directly. */
-        .app-body:has(+ .feed-post-gallery) > p:last-child{padding-bottom:calc(var(--app-link-gap) + 1lh)}
+        /* Keep a little less space when the gallery follows the body directly. */
+        .app-body:has(+ .feed-post-gallery) > p:last-child{padding-bottom:calc(var(--app-link-gap) + .5lh)}
         .app-link a{color:var(--text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
         .app-content .feed-post-gallery{margin-top:22px}
         .app-content .feed-post-gallery-slide{flex-basis:100%}
