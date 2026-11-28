@@ -33,7 +33,8 @@
         :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
         .page{max-width:500px;margin:0;padding:30px 24px 48px 30px;margin-right:420px;display:flex;flex-direction:column;gap:32px}
         .bio{display:flex;flex-direction:column;gap:0}
-        .bio-greeting,.app-title{font-size:36px;font-weight:400;letter-spacing:-.032em;line-height:1.2em;color:var(--text);margin-bottom:24px;text-wrap:balance}
+        :root{--heading-body-gap:24px}
+        .bio-greeting,.app-title{font-size:36px;font-weight:400;letter-spacing:-.032em;line-height:1.2em;color:var(--text);margin-bottom:var(--heading-body-gap);text-wrap:balance}
         .bio p,.app-body p,.app-link{font-size:17px;font-weight:400;letter-spacing:-.016em;line-height:1.38em;color:var(--text-body);text-wrap:pretty}
         .bio p{max-width:40ch}
         .bio p,.app-body p{margin-bottom:20px}
@@ -123,14 +124,14 @@
         .feed-post-gallery-slide{flex:0 0 calc(100% - 36px);min-width:0;margin:0;overflow:hidden;background:#e8e8e4;border-radius:10px;scroll-snap-align:start;scroll-snap-stop:always}
         .feed-post-gallery-slide img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:inherit;user-select:none;-webkit-user-drag:none}
         .app-close{display:grid;place-items:center;text-decoration:none}
-        .app-content{--app-link-gap:clamp(30px,4vw,58px);padding-top:42px;overflow-wrap:anywhere}
+        .app-content{padding-top:42px;overflow-wrap:anywhere}
         .app-title{max-width:23ch}
         .app-body p,.app-link{max-width:54ch}
-        .app-link{margin-top:var(--app-link-gap)}
-        /* Keep a little less space when the gallery follows the body directly. */
-        .app-body:has(+ .feed-post-gallery) > p:last-child{padding-bottom:calc(var(--app-link-gap) + .5lh)}
+        .app-link{margin-top:clamp(30px,4vw,58px)}
         .app-link a{color:var(--text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
         .app-content .feed-post-gallery{margin-top:22px}
+        /* The visible heading-to-body gap includes about 10px inside the two line boxes. */
+        .app-body + .feed-post-gallery{margin-top:calc(2 * (var(--heading-body-gap) + 10px))}
         .app-content .feed-post-gallery-slide{flex-basis:100%}
         .app-content .feed-post-gallery-slide video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
         @media (min-width:1101px){
@@ -184,7 +185,7 @@
             .page-wrapper{flex-direction:column}
             .photo-column{display:none!important}
             .page{--section-gap:42px;margin-right:0;padding:24px 24px env(safe-area-inset-bottom,0px);gap:var(--section-gap);max-width:500px}
-            .bio-greeting,.app-title{margin-bottom:19px}
+            :root{--heading-body-gap:19px}
             .bio p,.app-body p{margin-bottom:15px}
             .accordions{margin-top:0}
             .accordions:has(> .accordion.open:last-child){margin-bottom:var(--section-gap)}
