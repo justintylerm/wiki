@@ -6,7 +6,7 @@ const slugify = value => itemKey(value).normalize('NFKD').replace(/[\u0300-\u036
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const localPreview = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const github = 'https://api.github.com/repos/justintylerm/wiki/contents/';
-const token = localPreview ? '' : localStorage.getItem('wiki_admin_token');
+const token = localPreview || location.protocol === 'file:' ? '' : localStorage.getItem('wiki_admin_token');
 const pageSelect = byId('page');
 const form = byId('form');
 const saveButton = byId('save');
@@ -46,7 +46,8 @@ async function requireSuccess(response) {
         throw new Error('Another editor saved changes. Copy your edits and reload before saving.');
     }
     const details = await response.json().catch(() => ({}));
-    throw new Error(details.error || details.message || ('Request failed (' + response.status + ').'));
+    const message = details.error || details.message || ('Request failed (' + response.status + ').');
+    throw Object.assign(new Error(message), {status: response.status});
 }
 
 const ghFile = (path, options = {}) => fetch(github + path, {
@@ -398,11 +399,19 @@ document.addEventListener('keydown', event => {
 });
 
 async function start() {
+    if (location.protocol === 'file:') {
+        location.replace('https://justinmartin.wiki/admin/apps.html' + location.search);
+        return;
+    }
     const requestedItem = (new URLSearchParams(location.search).get('setupItem') || '').trim();
-    if (!localPreview && !token) {
+    function signIn(expired) {
         const params = new URLSearchParams({view: 'apps'});
         if (requestedItem) params.set('setupItem', requestedItem);
+        if (expired) params.set('reauth', '1');
         location.replace('./?' + params);
+    }
+    if (!localPreview && !token) {
+        signIn(false);
         return;
     }
     if (!localPreview) saveButton.textContent = 'Publish';
@@ -417,7 +426,14 @@ async function start() {
             showPage(pages.length ? 0 : -1);
         }
     } catch (error) {
+        if (!localPreview && error.status === 401) {
+            localStorage.removeItem('wiki_admin_token');
+            signIn(true);
+            return;
+        }
         status('Could not load app pages. ' + error.message, true);
+        byId('retryLoad').hidden = false;
     }
 }
+byId('retryLoad').addEventListener('click', () => location.reload());
 start();

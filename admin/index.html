@@ -124,7 +124,13 @@
     <h1>Enter password</h1>
     <input type="password" id="passInput" placeholder="Password" autocomplete="current-password">
     <button class="publish" id="passGo">Unlock</button>
-    <div class="err-msg hidden" id="passErr"></div>
+    <div class="err-msg hidden" role="status" id="passErr"></div>
+    <a class="link-btn hidden" id="replaceToken" href="?setup=1">Replace GitHub token</a>
+</div>
+
+<div class="gate" id="loading">
+    <p role="status" id="loadingMessage">Loading editor…</p>
+    <button type="button" class="link-btn hidden" id="retryLoad">Try again</button>
 </div>
 
 <!-- ============ FIRST-TIME SETUP ============ -->
@@ -266,6 +272,10 @@
 <script src="../src/setup.js"></script>
 <script>
 (function () {
+    if (location.protocol === 'file:') {
+        location.replace('https://justinmartin.wiki/admin/' + location.search);
+        return;
+    }
     const OWNER = 'justintylerm', REPO = 'wiki', BRANCH = 'main', FILE = 'content.json';
     const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
     const TOKEN_KEY = 'wiki_admin_token';
@@ -477,17 +487,9 @@
 
     async function readHomepage() {
         const res = await gh(`/contents/${FILE}?ref=${BRANCH}&t=${Date.now()}`);
-        if (!res.ok) throw new Error('load failed (' + res.status + ')');
+        if (!res.ok) throw Object.assign(new Error('Homepage request failed (' + res.status + ').'), {status: res.status});
         const data = await res.json();
         return {sha: data.sha, content: JSON.parse(b64decode(data.content))};
-    }
-
-    async function load() {
-        setStatus('Loading…');
-        const latest = await readHomepage();
-        sha = latest.sha;
-        loadedContent = latest.content;
-        render(loadedContent);
     }
 
     // ---------- collect + publish ----------
@@ -608,7 +610,7 @@
     async function loadUpdates() {
         const res = await gh(`/contents/updates.json?ref=${BRANCH}&t=${Date.now()}`);
         if (res.status === 404) { updates = []; updatesSha = null; return; }
-        if (!res.ok) throw new Error('updates load failed (' + res.status + ')');
+        if (!res.ok) throw Object.assign(new Error('Updates request failed (' + res.status + ').'), {status: res.status});
         const data = await res.json();
         updatesSha = data.sha;
         try { updates = JSON.parse(b64decode(data.content)); } catch (e) { updates = []; }
@@ -1420,7 +1422,7 @@
     const VAULT_PATH = 'admin/vault.json';
     const setupEl = $('setup');
     const show = (el) => {
-        [gate, setupEl, editor].forEach((x) => x.classList.add('hidden'));
+        [gate, setupEl, editor, $('loading')].forEach((x) => x.classList.add('hidden'));
         el.classList.remove('hidden');
         $('previewApps').classList.toggle('hidden', el === editor || !['localhost', '127.0.0.1', '[::1]'].includes(location.hostname));
     };
@@ -1462,29 +1464,56 @@
         try {
             const r = await fetch('vault.json?t=' + Date.now());
             if (r.ok) return await r.json();
-            if (r.status === 404) return null;
-        } catch (err) { /* fall through */ }
-        return null;
+        } catch (err) { /* report the failed lookup below */ }
+        throw new Error('Could not load admin sign-in. Check your connection and try again.');
+    }
+
+    function showLoadError(message) {
+        show($('loading'));
+        $('loadingMessage').textContent = message;
+        $('retryLoad').classList.remove('hidden');
+    }
+
+    async function openSignIn(sessionExpired) {
+        show($('loading'));
+        try {
+            window.__vault = await fetchVault();
+        } catch (err) {
+            showLoadError(err.message);
+            return;
+        }
+        if (!window.__vault) { show(setupEl); return; }
+        show(gate);
+        if (sessionExpired) {
+            $('passErr').textContent = 'GitHub rejected your saved sign-in. Enter your admin password to reconnect.';
+            $('passErr').classList.remove('hidden');
+        }
+        $('passInput').focus();
     }
 
     async function start() {
         const destination = new URLSearchParams(location.search);
-        if (destination.get('view') === 'apps' && token) {
+        if (destination.get('view') === 'apps') {
             location.replace(appEditorHref(destination.get('setupItem')));
             return;
         }
-        show(editor);
-        mode = 'home';
-        editingIndex = -1;
-        homeView.classList.remove('hidden');
-        updatesView.classList.add('hidden');
-        postView.classList.add('hidden');
+        show($('loading'));
         try {
-            await load();
+            const latest = await readHomepage();
             await loadUpdates();
+            sha = latest.sha;
+            loadedContent = latest.content;
+            show(editor);
+            render(loadedContent);
             renderNav();
         } catch (err) {
-            setStatus('Could not load content — ' + err.message, 'err');
+            if (err.status === 401) {
+                localStorage.removeItem(TOKEN_KEY);
+                token = '';
+                await openSignIn(true);
+            } else {
+                showLoadError('Could not load the editor. ' + err.message);
+            }
         }
     }
 
@@ -1502,15 +1531,25 @@
             errEl.classList.remove('hidden');
             return;
         }
-        $('passGo').disabled = false;
-        const res = await gh('');
-        if (!res.ok) {
-            errEl.textContent = 'Password OK, but the stored GitHub token no longer works (' + res.status + '). Open /admin/?setup=1 to save a new one.';
+        try {
+            const res = await gh('');
+            if (res.status === 401) {
+                const destination = new URLSearchParams(location.search);
+                destination.delete('reauth');
+                destination.set('setup', '1');
+                $('replaceToken').href = '?' + destination;
+                $('replaceToken').classList.remove('hidden');
+                throw new Error('Your password is correct. GitHub rejected the stored token. Replace it to restore editing.');
+            }
+            if (!res.ok) throw new Error('Could not verify GitHub access (' + res.status + '). Try again.');
+            localStorage.setItem(TOKEN_KEY, token);
+            await start();
+        } catch (err) {
+            errEl.textContent = err.message;
             errEl.classList.remove('hidden');
-            return;
+        } finally {
+            $('passGo').disabled = false;
         }
-        localStorage.setItem(TOKEN_KEY, token);
-        start();
     });
     $('passInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('passGo').click(); });
 
@@ -1524,9 +1563,9 @@
         if (pass.length < 8) return fail('Password needs at least 8 characters.');
         $('setupGo').disabled = true;
         token = tok;
-        const res = await gh('');
-        if (!res.ok) return fail('GitHub rejected that token (' + res.status + '). Check its repository access and permissions.');
         try {
+            const res = await gh('');
+            if (!res.ok) return fail('GitHub rejected that token (' + res.status + '). Check its repository access and permissions.');
             const vault = await encryptToken(tok, pass);
             // Include sha if a vault already exists (re-running setup).
             let sha;
@@ -1545,6 +1584,9 @@
         }
         localStorage.setItem(TOKEN_KEY, tok);
         $('setupGo').disabled = false;
+        const destination = new URL(location.href);
+        destination.searchParams.delete('setup');
+        history.replaceState(null, '', destination);
         start();
     });
 
@@ -1554,11 +1596,15 @@
     });
 
     (async function init() {
-        if (new URLSearchParams(location.search).has('setup')) { show(setupEl); return; }
+        $('retryLoad').addEventListener('click', () => location.reload());
+        const params = new URLSearchParams(location.search);
+        if (params.has('setup')) { show(setupEl); return; }
+        if (params.get('view') === 'apps' && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+            location.replace(appEditorHref(params.get('setupItem')));
+            return;
+        }
         if (token) { start(); return; }
-        window.__vault = await fetchVault();
-        if (window.__vault) show(gate);
-        else show(setupEl);
+        await openSignIn(params.has('reauth'));
     })();
 })();
 </script>
