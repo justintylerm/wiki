@@ -334,7 +334,7 @@ function renderApp(app) {
         }
         return [];
     });
-    const url = appHref(app.linkUrl);
+    const url = app.showLink === false ? '' : appHref(app.linkUrl);
     const body = (app.body || []).filter(Boolean).map(p => `<p>${escapeHtml(p)}</p>`).join('\n');
     return `
     <section id="app-window" class="feed-window app-window open" role="dialog" aria-labelledby="app-name" data-app-slug="${app.slug}">

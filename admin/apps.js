@@ -216,6 +216,13 @@ function updateSoftwareField() {
     byId('softwareLabel').placeholder = byId('name').value.trim() || 'Use the app name';
 }
 
+function updateLinkFields() {
+    const fields = byId('linkFields');
+    const enabled = byId('showLink').checked;
+    fields.hidden = !enabled;
+    fields.disabled = !enabled;
+}
+
 function showPage(index, draftItem = '') {
     releasePreviews();
     selected = index;
@@ -228,6 +235,8 @@ function showPage(index, draftItem = '') {
     for (const field of ['name', 'version', 'slug', 'heading', 'linkLabel', 'linkUrl']) {
         byId(field).value = page?.[field] || '';
     }
+    byId('showLink').checked = page?.showLink ?? Boolean(page?.linkLabel && page?.linkUrl);
+    updateLinkFields();
     if (draftItem) {
         byId('name').value = draftItem;
         byId('slug').value = slugify(draftItem);
@@ -291,6 +300,7 @@ byId('name').addEventListener('input', () => {
     updateSoftwareField();
 });
 setup.addEventListener('change', updateSoftwareField);
+byId('showLink').addEventListener('change', updateLinkFields);
 form.addEventListener('input', event => { if (event.target !== byId('files')) markDirty(); });
 byId('addMedia').addEventListener('click', () => byId('files').click());
 byId('files').addEventListener('change', () => {
@@ -326,10 +336,11 @@ function collectPage() {
     if (pages.some((entry, i) => i !== selected && entry.slug === data.slug)) {
         throw new Error('This page slug is already in use. Choose another.');
     }
-    if (Boolean(data.linkLabel) !== Boolean(data.linkUrl)) {
-        throw new Error('Enter both link text and a URL, or leave both empty.');
+    data.showLink = byId('showLink').checked;
+    if (data.showLink && (!data.linkLabel || !data.linkUrl)) {
+        throw new Error('Enter link text and a URL, or turn off the page link.');
     }
-    if (data.linkUrl && !/^(?:https?:\/\/[^\s/]+(?:[/?#]|$)|\/(?![\\/]))/i.test(data.linkUrl)) {
+    if (data.showLink && !/^(?:https?:\/\/[^\s/]+(?:[/?#]|$)|\/(?![\\/]))/i.test(data.linkUrl)) {
         throw new Error('Use an http(s) URL or a path beginning with a single slash.');
     }
     data.body = byId('body').value.trim().split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);

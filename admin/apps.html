@@ -25,6 +25,8 @@
         textarea { resize: vertical; }
         label { display: block; font-size: 13px; color: var(--muted); }
         label :is(input, textarea, select) { font-size: max(16px, 1em); color: var(--ink); }
+        .link-toggle { display: inline-flex; align-items: center; gap: 8px; width: fit-content; cursor: pointer; }
+        .link-toggle input { width: 16px; height: 16px; margin: 0; padding: 0; accent-color: var(--ink); }
         .select-page, .pair, .tools, .bar-inner { display: flex; gap: 12px; }
         .select-page { align-items: end; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
         .select-page label, .pair label { flex: 1; min-width: 0; }
@@ -50,7 +52,7 @@
     </style>
     <script src="../src/setup.js" defer></script>
     <script src="app-storage.js" defer></script>
-    <script src="apps.js" defer></script>
+    <script src="apps.js?v=20261128-1" defer></script>
 </head>
 <body>
 <main>
@@ -77,10 +79,11 @@
                     <label>Body<textarea id="body" rows="6" aria-describedby="bodyHint"></textarea></label>
                     <span class="hint" id="bodyHint">Leave a blank line between paragraphs.</span>
                 </div>
-                <div class="pair">
-                    <label>Link text<input id="linkLabel" placeholder="Try it on GitHub"></label>
-                    <label>Link URL<input id="linkUrl" inputmode="url" placeholder="https:// or /path" autocapitalize="none" spellcheck="false"></label>
-                </div>
+                <label class="link-toggle"><input type="checkbox" id="showLink" aria-controls="linkFields">Show a link below the body</label>
+                <fieldset id="linkFields" class="pair" aria-label="Page link" hidden disabled>
+                    <label>Link text<input id="linkLabel" placeholder="Try it on GitHub" required></label>
+                    <label>Link URL<input id="linkUrl" inputmode="url" placeholder="https:// or /path" autocapitalize="none" spellcheck="false" required></label>
+                </fieldset>
             </div>
             <section class="gallery" aria-labelledby="galleryHeading">
                 <h2 id="galleryHeading">Slideshow</h2>
