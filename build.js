@@ -369,7 +369,8 @@ for (const app of apps) {
     const page = fillMarker(html, 'app-page', renderApp(app))
         .replace('<body>', '<body class="app-open">')
         // Keep the homepage metadata available when a directly opened tray closes in place.
-        .replace(/<title>([^<]*)<\/title>/, (_, home) => `<title data-home="${home.replace(/"/g, '&quot;')}">${title}</title>`)
+        .replace(/<title>([^<]*)<\/title>/, (tag, home) => app.useHomepageTitle ? tag
+            : `<title data-home="${home.replace(/"/g, '&quot;')}">${title}</title>`)
         .replace(/(property="og:title" content=")([^"]*)"/, (_, prefix, home) => `${prefix}${title}" data-home="${home}"`)
         .replace(/((?:name="description"|property="og:description") content=")([^"]*)"/g, (_, prefix, home) => `${prefix}${description}" data-home="${home}"`)
         .replace(/(<link rel="canonical" href="|property="og:url" content=")([^"]*)"/g, (_, prefix, home) => `${prefix}${route}" data-home="${home}"`)
