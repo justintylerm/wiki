@@ -498,7 +498,7 @@ const nowPlaying = document.getElementById('now-playing');
            preserving the current setup category, scroll position and other open accordions. */
         let appWindow = initialAppWindow;
         let pendingApp = null;
-        let appVideoObserver = null;
+        let stopAppVideos = null;
         let appReturnFocus = Array.from(setupContent?.querySelectorAll('[data-app-link]') || [])
             .find(link => link.dataset.appLink === initialApp);
         const homepage = document.querySelector('.page-wrapper');
@@ -520,31 +520,107 @@ const nowPlaying = document.getElementById('now-playing');
             homepage.inert = modal;
             appWindow?.setAttribute('aria-modal', String(modal));
         }
-        mobileBreakpoint.addEventListener('change', syncAppLayout);
-
-        function prepareAppWindow() {
+        mobileBreakpoint.addEventListener('change', () => {
             syncAppLayout();
-            appWindow.querySelectorAll('.feed-post-gallery-track').forEach(prepareGallery);
-            const videos = appWindow.querySelectorAll('video');
+            if (appWindow?.hasAttribute('data-mobile-demos')) watchAppVideos();
+        });
+
+        function observeMobileDemos(tray, videos, reduceMotion) {
+            const track = tray.querySelector('.feed-post-gallery-track');
+            const events = new AbortController();
+            const options = {signal: events.signal};
+            let inView = false;
+            let active = null;
+
+            function syncPlayback() {
+                let next = null;
+                if (inView && !document.hidden && !reduceMotion.matches) {
+                    const box = track.getBoundingClientRect();
+                    const center = box.left + box.width / 2;
+                    next = videos.find(video => {
+                        const slide = video.getBoundingClientRect();
+                        return slide.left <= center && center < slide.right;
+                    }) ?? null;
+                }
+                if (next === active) return;
+                if (active) active.pause();
+                active = next;
+                if (active) active.play().catch(() => {}); // Keep the still if autoplay is blocked.
+            }
+
+            for (const video of videos) {
+                video.muted = true;
+                video.pause();
+                video.addEventListener('playing', () => {
+                    const reveal = () => {
+                        if (video === active && !video.paused && !video.error) video.classList.add('is-playing');
+                    };
+                    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
+                    else reveal();
+                }, options);
+                for (const name of ['pause', 'error', 'emptied']) {
+                    video.addEventListener(name, () => video.classList.remove('is-playing'), options);
+                }
+            }
+            // Horizontal selection and vertical visibility are independent. A short view of a
+            // correctly centered slide should play even when less than half its height fits.
+            const observer = new IntersectionObserver(entries => {
+                inView = entries[entries.length - 1].isIntersecting;
+                syncPlayback();
+            }, {root: tray.querySelector('.feed-scroll')});
+            observer.observe(track);
+            track.addEventListener('scroll', syncPlayback, {...options, passive: true});
+            track.addEventListener('click', event => {
+                if (active?.paused && event.target.closest('figure') === active.closest('figure')) {
+                    active.play().catch(() => {});
+                }
+            }, options);
+            document.addEventListener('visibilitychange', syncPlayback, options);
+            reduceMotion.addEventListener('change', syncPlayback, options);
+            return () => {
+                observer.disconnect();
+                events.abort();
+                active = null;
+                videos.forEach(video => {
+                    video.pause();
+                    video.classList.remove('is-playing');
+                });
+            };
+        }
+
+        function watchAppVideos() {
+            stopAppVideos?.();
+            stopAppVideos = null;
+            const videos = Array.from(appWindow.querySelectorAll('video'));
             if (!videos.length) return;
             const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
-            appVideoObserver = new IntersectionObserver(entries => {
+            const mobileDemos = appWindow.hasAttribute('data-mobile-demos') && mobileBreakpoint.matches;
+            for (const video of videos) video.controls = !mobileDemos;
+            if (mobileDemos) {
+                stopAppVideos = observeMobileDemos(appWindow, videos, reduceMotion);
+                return;
+            }
+            const observer = new IntersectionObserver(entries => {
                 for (const {target, intersectionRatio} of entries) {
                     if (intersectionRatio < .5) target.pause();
                     else if (!reduceMotion.matches) target.play().catch(() => {});
                 }
             }, {root: appWindow.querySelector('.feed-scroll'), threshold: [0, .5]});
-            for (const video of videos) {
-                video.controls = true;
-                appVideoObserver.observe(video);
-            }
+            videos.forEach(video => observer.observe(video));
+            stopAppVideos = () => observer.disconnect();
+        }
+
+        function prepareAppWindow() {
+            syncAppLayout();
+            appWindow.querySelectorAll('.feed-post-gallery-track').forEach(prepareGallery);
+            watchAppVideos();
         }
 
         async function removeAppWindow(animate = false) {
             const tray = appWindow;
             if (!tray) return;
-            appVideoObserver?.disconnect();
-            appVideoObserver = null;
+            stopAppVideos?.();
+            stopAppVideos = null;
             tray.querySelectorAll('video').forEach(video => video.pause());
             tray.inert = true;
             tray.classList.remove('open');

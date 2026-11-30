@@ -134,6 +134,7 @@
         .app-body + .feed-post-gallery{margin-top:calc(2 * (var(--heading-body-gap) + 10px))}
         .app-content .feed-post-gallery-slide{flex-basis:100%}
         .app-content .feed-post-gallery-slide video{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+        .app-content .app-demo-poster{display:none}
         @media (min-width:1101px){
             @starting-style{.app-window.open{transform:translateX(calc(100% + 60px))}}
         }
@@ -200,6 +201,9 @@
             body.feed-open #feed-window,body.app-open .app-window{opacity:1;pointer-events:auto;transition:none}
             .feed-items{padding:0 24px 48px}
             .app-content{padding-top:32px;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+            [data-mobile-demos] .feed-post-gallery-slide{position:relative}
+            [data-mobile-demos] video{pointer-events:none}
+            [data-mobile-demos] video:not(.is-playing) + .app-demo-poster{display:block;position:absolute;inset:0;height:100%;background:#e8e8e4;pointer-events:none}
             body.app-open{overflow:hidden}
             .feed-item::after{left:-24px;right:-24px}
             .feed-post-title{font-size:30px}
@@ -409,7 +413,7 @@
     <!-- cms:app-page --><!-- /cms:app-page -->
 
     <script src="/src/sounds.js" defer></script>
-    <script src="src/main.js?v=20261127-6" defer></script>
+    <script src="src/main.js?v=20261129-1" defer></script>
     <script>
         // Defer analytics until after load + idle to keep the main thread clear for LCP/TBT.
         (function(){

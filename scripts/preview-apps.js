@@ -37,6 +37,7 @@ function build(data, content) {
     const dir = fs.mkdtempSync(path.join(scratch, 'site-'));
     try {
         for (const name of ['build.js', 'index.html', 'src', 'updates.json']) copySource(name, dir);
+        fs.symlinkSync(path.join(scratch, 'assets'), path.join(dir, 'assets'), 'dir');
         fs.writeFileSync(path.join(dir, 'apps.json'), data);
         fs.writeFileSync(path.join(dir, 'content.json'), JSON.stringify(content, null, 2) + '\n');
         execFileSync(process.execPath, [path.join(dir, 'build.js')], { cwd: dir, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -82,7 +83,7 @@ const mime = {
     '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
     '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
-    '.svg': 'image/svg+xml', '.webm': 'video/webm', '.mp3': 'audio/mpeg',
+    '.svg': 'image/svg+xml', '.webm': 'video/webm', '.mp4': 'video/mp4', '.mp3': 'audio/mpeg',
     '.txt': 'text/plain', '.xml': 'application/xml'
 };
 

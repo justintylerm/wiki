@@ -322,11 +322,26 @@ function appHref(input) {
     return /^(?:https?:\/\/|\/(?!\/))/i.test(value) ? value : '';
 }
 
+// Published uploads are content-addressed. A prepared MP4 or still belongs to that exact clip.
+function appVideoCompanion(pathname, extension) {
+    if (!/^\/assets\/apps\/[a-f0-9]{64}\.webm$/i.test(pathname)) return '';
+    const url = pathname.replace(/\.webm$/i, extension);
+    return fs.existsSync(path.join(root, url)) ? url : '';
+}
+
 function renderApp(app) {
     const slides = (app.media || []).flatMap(({ src, alt }, i) => {
         const url = appHref(assetHref(src));
         const pathname = url.split(/[?#]/)[0];
         if (/\.webm$/i.test(pathname)) {
+            if (app.mobileAutoplay) {
+                const mp4 = appVideoCompanion(pathname, '.mp4');
+                const poster = appVideoCompanion(pathname, '.webp');
+                return [`<video aria-label="${escapeHtml(alt || app.name + ' demo ' + (i + 1))}" muted loop playsinline preload="metadata"${poster ? ` poster="${poster}"` : ''}>
+                    ${mp4 ? `<source src="${mp4}" type="video/mp4">` : ''}
+                    <source src="${escapeHtml(url)}" type="video/webm">
+                </video>${poster ? `<img class="app-demo-poster" src="${poster}" alt="" draggable="false">` : ''}`];
+            }
             return [`<video src="${escapeHtml(url)}" aria-label="${escapeHtml(alt || app.name + ' demo')}" muted loop playsinline controls preload="metadata"></video>`];
         }
         if (/\.webp$/i.test(pathname)) {
@@ -337,7 +352,7 @@ function renderApp(app) {
     const url = app.showLink === false ? '' : appHref(app.linkUrl);
     const body = (app.body || []).filter(Boolean).map(p => `<p>${escapeHtml(p)}</p>`).join('\n');
     return `
-    <section id="app-window" class="feed-window app-window open" role="dialog" aria-labelledby="app-name" data-app-slug="${app.slug}">
+    <section id="app-window" class="feed-window app-window open" role="dialog" aria-labelledby="app-name" data-app-slug="${app.slug}"${app.mobileAutoplay ? ' data-mobile-demos' : ''}>
         <header class="feed-bar">
             <span class="feed-heading" id="app-name">${escapeHtml(app.name)}</span>
             <a class="feed-close app-close" href="/" data-sound="slide" aria-label="Close ${escapeHtml(app.name)}">&times;</a>
