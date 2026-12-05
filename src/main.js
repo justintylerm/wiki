@@ -742,30 +742,41 @@ const nowPlaying = document.getElementById('now-playing');
 
         /* Last.fm Now Playing */
         (function() {
-            const apiKey = 'ce4365f9eb48e70656fdf420c9b72ed8';
-            const user = 'Justintylerm';
-            const el = document.getElementById('now-playing');
+            if (!nowPlaying) return;
+            const feed = 'https://lastfm-last-played.biancarosa.com.br/Justintylerm/latest-song';
+            const profileLabel = nowPlaying.textContent;
+            let pending = false;
 
             async function fetchTrack() {
+                if (document.hidden || pending) return;
+                pending = true;
+                let label = profileLabel;
                 try {
-                    const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${user}&api_key=${apiKey}&format=json&limit=1`;
-                    const response = await fetch(url);
-                    const data = await response.json();
-                    const track = data.recenttracks?.track?.[0];
-                    if (track) {
-                        const song = track.name || '';
-                        const artist = track.artist?.['#text'] || '';
-                        if (song && artist) {
-                            el.textContent = `Now playing “${song}” by ${artist}`;
-                        }
+                    const response = await fetch(feed, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const { track } = await response.json();
+                    const song = track?.name?.trim();
+                    const artist = track?.artist?.['#text']?.trim();
+                    if (song && artist) {
+                        const status = track['@attr']?.nowplaying === 'true' ? 'Now playing' : 'Last played';
+                        label = `${status} “${song}” by ${artist}`;
                     }
                 } catch (err) {
                     console.error('Last.fm fetch error:', err);
+                }
+                pending = false;
+                if (nowPlaying.textContent !== label) {
+                    nowPlaying.textContent = label;
+                    updateNowPlayingVisibility();
                 }
             }
 
             fetchTrack();
             setInterval(fetchTrack, 30000);
+            document.addEventListener('visibilitychange', fetchTrack);
+            window.addEventListener('pageshow', event => {
+                if (event.persisted) fetchTrack();
+            });
         })();
 
         /* iNaturalist plant observation count */

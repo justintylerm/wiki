@@ -370,8 +370,13 @@
             color: var(--text-body);
             font-size: 12px;
             line-height: 1.6em;
+            text-decoration: none;
             transition: opacity 0.3s ease;
             z-index: 10;
+        }
+
+        .now-playing:hover {
+            text-decoration: underline;
         }
 
         .now-playing.hidden,
