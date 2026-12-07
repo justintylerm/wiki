@@ -8,8 +8,8 @@
     display: grid;
     grid-template:
         "icon     version" auto
-        "intro    ."       1fr
-        "features demo"    auto / minmax(0, 1fr) var(--demo-width);
+        "intro    ."       auto
+        "features demo"    1fr / minmax(0, 1fr) var(--demo-width);
     column-gap: 32px;
 }
 
@@ -43,7 +43,6 @@
 
 .intro {
     grid-area: intro;
-    align-self: end;
     margin-block-start: calc(2 * var(--row-gap));
 }
 
