@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Duly | Voice typing for Mac</title>
+    <meta name="description" content="Write emails, messages, and notes with your voice. Duly brings offline dictation in 26 languages to your Mac.">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="canonical" href="https://justinmartin.wiki/duly/">
+    <link rel="icon" type="image/png" href="./assets/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap">
+    <link rel="stylesheet" href="../src/styles.css">
+    <link rel="stylesheet" href="./duly.css">
+</head>
+<body>
+    <main class="duly">
+        <img class="app-icon" src="./assets/icon.png" width="50" height="50" alt="Duly">
+        <div class="intro">
+            <h1>
+                <span>Talk instead of typing.</span>
+                <span>Anywhere on your Mac.</span>
+                <span>Free alternative to</span>
+                <span>Superwhisper or Wispr Flow.</span>
+            </h1>
+            <div class="actions">
+                <a class="download" href="https://github.com/justintylerm/duly/releases/download/v1.9.4/Duly-1.9.4.dmg">
+                    <img src="./assets/apple.png" width="17" height="19" alt="">
+                    Download for macOS
+                </a>
+                <a class="github" href="https://github.com/justintylerm/duly">GitHub</a>
+            </div>
+        </div>
+        <figure class="demo-figure">
+            <figcaption class="photo-caption">For Apple silicon M1 or later</figcaption>
+            <video class="demo" width="1920" height="1080" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none"
+                   poster="./assets/demo-poster.webp" aria-label="Demo of Duly typing dictated text into a note">
+                <source src="./assets/demo.webm" type='video/webm; codecs="vp9"'>
+                <source src="./assets/demo.mp4" type="video/mp4">
+                <a href="./assets/demo.mp4">Watch the Duly demo</a>
+            </video>
+        </figure>
+        <ul class="features" aria-label="Duly features">
+            <li><strong>Private</strong> your data never leaves your Mac</li>
+            <li><strong>Offline</strong> works without an internet connection</li>
+            <li><strong>Record</strong> push to talk, or tap to start and stop</li>
+            <li><strong>Multilingual</strong> 26 languages supported</li>
+            <li><strong>Free</strong> open source with no hidden caps</li>
+        </ul>
+        <a class="version" href="https://github.com/justintylerm/duly/releases/tag/v1.9.4" aria-label="Release notes for Duly version 1.9.4">v1.9.4</a>
+    </main>
+    <script>
+        const demo = document.querySelector('.demo');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        function syncPlayback() {
+            if (reducedMotion.matches) demo.pause();
+            else demo.play().catch(() => {}); // Keep the poster visible if autoplay is blocked.
+        }
+        reducedMotion.addEventListener('change', syncPlayback);
+        syncPlayback();
+    </script>
+</body>
+</html>

@@ -51,7 +51,8 @@ function build(data, content) {
 function etag(data) {
     return '"' + createHash('sha256').update(data).digest('hex') + '"';
 }
-for (const name of ['admin', 'assets', 'mcp', 'robots.txt', 'sitemap.xml']) copySource(name, scratch);
+const staticPaths = ['admin', 'assets', 'duly', 'mcp', 'robots.txt', 'sitemap.xml'];
+for (const name of staticPaths) copySource(name, scratch);
 const stored = JSON.parse(fs.readFileSync(fs.existsSync(saved) ? saved : path.join(source, 'apps.json')));
 const initial = JSON.stringify(Array.isArray(stored) ? stored : stored.pages, null, 2) + '\n';
 let softwareItems = stored.softwareItems ?? [];
@@ -91,7 +92,7 @@ function fileResponse(req, res, pathname) {
     const parts = pathname.split('/').filter(Boolean);
     if (parts.some(part => part.startsWith('.') || /[\\\0]/.test(part))) fail(404, 'File not found.');
     let dir = current;
-    if (['assets', 'admin', 'mcp', 'sitemap.xml', 'robots.txt'].includes(parts[0])) dir = scratch;
+    if (staticPaths.includes(parts[0])) dir = scratch;
     else if (parts.length && !['index.html', 'apps', 'blog', 'src', 'apps.json', 'content.json', 'updates.json'].includes(parts[0])) fail(404, 'File not found.');
     let filename = path.join(dir, ...parts);
     if (parts.length === 3 && parts[0] === 'assets' && parts[1] === 'apps' && /^upload-[a-f0-9-]+\.(webp|webm)$/.test(parts[2])) {

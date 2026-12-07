@@ -1,0 +1,165 @@
+.duly {
+    --row-gap: 28px;
+    --right-inset: clamp(32px, 2.3vw, 40px);
+    --demo-width: calc(50vw - var(--right-inset));
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 32px var(--right-inset) 32px 32px;
+    display: grid;
+    grid-template:
+        "icon     version" auto
+        "intro    demo"    1fr
+        "features demo"    auto / minmax(0, 1fr) var(--demo-width);
+    gap: var(--row-gap) 32px;
+}
+
+.app-icon {
+    grid-area: icon;
+    display: block;
+}
+
+.version {
+    grid-area: version;
+    place-self: start end;
+    color: var(--text-body);
+    font-size: 12px;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.intro {
+    grid-area: intro;
+    margin-block-start: var(--row-gap);
+}
+
+.intro h1 {
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.075;
+    letter-spacing: -0.032em;
+}
+
+.intro h1 span {
+    display: block;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 30px;
+    margin-top: 32px;
+    font-size: 19px;
+}
+
+.download {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 17px;
+    background: #4B74F0;
+    color: white;
+    font-weight: 500;
+    line-height: 1.25;
+    text-decoration: none;
+}
+
+.download:hover {
+    background: #3c63d7;
+}
+
+.github {
+    color: var(--text);
+}
+
+.github, .version:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.duly a:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
+}
+
+.download, .demo {
+    border-radius: 12px;
+}
+
+.demo-figure {
+    grid-area: demo;
+    align-self: end;
+    width: 100%;
+    max-width: var(--demo-width);
+}
+
+.demo-figure .photo-caption {
+    text-align: left;
+}
+
+.demo {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: hidden;
+}
+
+.demo::-webkit-media-controls,
+.demo::-webkit-media-controls-start-playback-button {
+    display: none !important;
+}
+
+.features {
+    grid-area: features;
+    align-self: end;
+    list-style: none;
+    color: var(--text-body);
+    font-size: 17px;
+    line-height: 1.524;
+    letter-spacing: -0.016em;
+}
+
+.features strong {
+    color: var(--text);
+    font-weight: inherit;
+}
+
+@media (max-width: 1240px) {
+    .duly {
+        --row-gap: 32px;
+        --demo-width: 768px;
+        padding: 24px;
+        grid-template:
+            "icon" auto
+            "intro" auto
+            "demo" auto
+            "features" auto
+            "version" auto / minmax(0, 1fr);
+        align-content: start;
+    }
+
+    .version {
+        justify-self: start;
+    }
+
+    .intro h1 {
+        font-size: clamp(30px, 8.6vw, 40px);
+    }
+
+    .actions {
+        column-gap: clamp(14px, 4vw, 24px);
+    }
+
+    .actions a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .features {
+        display: grid;
+        gap: 6px;
+        line-height: 1.38;
+    }
+}
