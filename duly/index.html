@@ -34,12 +34,20 @@
         </div>
         <figure class="demo-figure">
             <figcaption class="photo-caption">For Apple silicon M1 or later</figcaption>
-            <video class="demo" width="1920" height="1080" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none"
-                   poster="./assets/demo-poster.webp?v=3" aria-label="Demo of Duly typing dictated text into a note">
-                <source src="./assets/demo.webm?v=3" type='video/webm; codecs="vp9"'>
-                <source src="./assets/demo.mp4?v=3" type="video/mp4">
-                <a href="./assets/demo.mp4?v=3">Watch the Duly demo</a>
-            </video>
+            <picture>
+                <source media="(max-width: 1240px) and (prefers-reduced-motion: no-preference)"
+                        srcset="./assets/demo-mobile.webp" type="image/webp">
+                <img class="demo" src="./assets/demo-poster.webp?v=3" width="1920" height="1080"
+                     alt="Demo of Duly typing dictated text into a note">
+            </picture>
+            <template id="desktop-demo">
+                <video class="demo" width="1920" height="1080" muted loop playsinline autoplay disablepictureinpicture disableremoteplayback
+                       poster="./assets/demo-poster.webp?v=3" aria-label="Demo of Duly typing dictated text into a note">
+                    <source src="./assets/demo.webm?v=3" type='video/webm; codecs="vp9"'>
+                    <source src="./assets/demo.mp4?v=3" type="video/mp4">
+                    <a href="./assets/demo.mp4?v=3">Watch the Duly demo</a>
+                </video>
+            </template>
         </figure>
         <ul class="features" aria-label="Duly features">
             <li><strong>Private</strong> your data never leaves your Mac</li>
@@ -51,14 +59,26 @@
         <a class="version" href="https://github.com/justintylerm/duly/releases/tag/v1.9.4" aria-label="Release notes for Duly version 1.9.4">v1.9.4</a>
     </main>
     <script>
-        const demo = document.querySelector('.demo');
+        const mobileLayout = window.matchMedia('(max-width: 1240px)');
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        function syncPlayback() {
-            if (reducedMotion.matches) demo.pause();
-            else demo.play().catch(() => {}); // Keep the poster visible if autoplay is blocked.
+        const picture = document.querySelector('.demo-figure picture');
+        const desktopDemo = document.getElementById('desktop-demo');
+
+        function syncDemo() {
+            const showVideo = !mobileLayout.matches && !reducedMotion.matches;
+            if (picture.hidden === showVideo) return;
+            picture.hidden = showVideo;
+            if (showVideo) {
+                desktopDemo.before(desktopDemo.content.cloneNode(true));
+            } else {
+                const video = document.querySelector('video.demo');
+                video.pause();
+                video.remove();
+            }
         }
-        reducedMotion.addEventListener('change', syncPlayback);
-        syncPlayback();
+        mobileLayout.addEventListener('change', syncDemo);
+        reducedMotion.addEventListener('change', syncDemo);
+        syncDemo();
     </script>
 </body>
 </html>
