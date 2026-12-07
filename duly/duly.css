@@ -101,12 +101,27 @@
     border-radius: 12px;
 }
 
-.demo-figure {
+.demo-area {
     grid-area: demo;
+}
+
+.demo-figure {
     position: relative;
-    align-self: start;
     width: 100%;
     max-width: var(--demo-width);
+}
+
+@media (width > 1240px) {
+    .demo-area {
+        container-type: size;
+        display: grid;
+        place-items: end;
+    }
+
+    .demo-figure {
+        /* Fit the 16:9 demo within both dimensions of the available corner. */
+        width: min(100cqw, calc(100cqh * 16 / 9));
+    }
 }
 
 .demo-figure .photo-caption {

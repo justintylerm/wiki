@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap">
     <link rel="stylesheet" href="../src/styles.css">
-    <link rel="stylesheet" href="./duly.css?v=11">
+    <link rel="stylesheet" href="./duly.css?v=12">
 </head>
 <body>
     <main class="duly">
@@ -35,23 +35,25 @@
                 <a class="github" href="https://github.com/justintylerm/duly">GitHub</a>
             </div>
         </div>
-        <figure class="demo-figure">
-            <figcaption class="photo-caption">For Apple silicon M1 or later</figcaption>
-            <picture>
-                <source media="(max-width: 1240px) and (prefers-reduced-motion: no-preference)"
-                        srcset="./assets/demo-mobile.webp" type="image/webp">
-                <img class="demo" src="./assets/demo-poster.webp?v=3" width="1920" height="1080"
-                     alt="Demo of Duly typing dictated text into a note">
-            </picture>
-            <template id="desktop-demo">
-                <video class="demo" width="1920" height="1080" muted loop playsinline autoplay disablepictureinpicture disableremoteplayback
-                       poster="./assets/demo-poster.webp?v=3" aria-label="Demo of Duly typing dictated text into a note">
-                    <source src="./assets/demo.webm?v=3" type='video/webm; codecs="vp9"'>
-                    <source src="./assets/demo.mp4?v=3" type="video/mp4">
-                    <a href="./assets/demo.mp4?v=3">Watch the Duly demo</a>
-                </video>
-            </template>
-        </figure>
+        <div class="demo-area">
+            <figure class="demo-figure">
+                <figcaption class="photo-caption">For Apple silicon M1 or later</figcaption>
+                <picture>
+                    <source media="(max-width: 1240px) and (prefers-reduced-motion: no-preference)"
+                            srcset="./assets/demo-mobile.webp" type="image/webp">
+                    <img class="demo" src="./assets/demo-poster.webp?v=3" width="1920" height="1080"
+                         alt="Demo of Duly typing dictated text into a note">
+                </picture>
+                <template id="desktop-demo">
+                    <video class="demo" width="1920" height="1080" muted loop playsinline autoplay disablepictureinpicture disableremoteplayback
+                           poster="./assets/demo-poster.webp?v=3" aria-label="Demo of Duly typing dictated text into a note">
+                        <source src="./assets/demo.webm?v=3" type='video/webm; codecs="vp9"'>
+                        <source src="./assets/demo.mp4?v=3" type="video/mp4">
+                        <a href="./assets/demo.mp4?v=3">Watch the Duly demo</a>
+                    </video>
+                </template>
+            </figure>
+        </div>
         <ul class="features" aria-label="Duly features">
             <li><strong>Private</strong> your data never leaves your Mac</li>
             <li><strong>Offline</strong> works without an internet connection</li>
