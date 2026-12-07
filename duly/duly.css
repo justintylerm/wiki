@@ -155,7 +155,7 @@
     .intro h1 {
         /* Size the four headline lines to the space inside the page gutters. */
         font-size: clamp(1.5rem, 7.75cqi, 2.5rem);
-        line-height: 1.20615;
+        line-height: 1.1825;
         text-wrap: balance;
     }
 
