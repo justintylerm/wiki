@@ -8,9 +8,9 @@
     display: grid;
     grid-template:
         "icon     version" auto
-        "intro    demo"    1fr
+        "intro    ."       1fr
         "features demo"    auto / minmax(0, 1fr) var(--demo-width);
-    gap: var(--row-gap) 32px;
+    column-gap: 32px;
 }
 
 .duly-brand {
@@ -43,7 +43,8 @@
 
 .intro {
     grid-area: intro;
-    margin-block-start: var(--row-gap);
+    align-self: end;
+    margin-block-start: calc(2 * var(--row-gap));
 }
 
 .intro h1 {
@@ -103,12 +104,15 @@
 
 .demo-figure {
     grid-area: demo;
-    align-self: end;
+    position: relative;
+    align-self: start;
     width: 100%;
     max-width: var(--demo-width);
 }
 
 .demo-figure .photo-caption {
+    position: absolute;
+    bottom: 100%;
     color: var(--text);
     text-align: left;
 }
@@ -149,6 +153,7 @@
         --row-gap: 32px;
         --demo-width: 768px;
         padding: 24px;
+        row-gap: var(--row-gap);
         grid-template:
             "icon" auto
             "intro" auto
@@ -163,6 +168,7 @@
     }
 
     .intro {
+        margin-block-start: var(--row-gap);
         container-type: inline-size;
     }
 
