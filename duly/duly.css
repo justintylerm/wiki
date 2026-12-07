@@ -126,6 +126,10 @@
 }
 
 @media (max-width: 1240px) {
+    .demo-figure .photo-caption {
+        display: none;
+    }
+
     .duly {
         --row-gap: 32px;
         --demo-width: 768px;
