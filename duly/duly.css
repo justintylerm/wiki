@@ -13,9 +13,23 @@
     gap: var(--row-gap) 32px;
 }
 
-.app-icon {
+.duly-brand {
     grid-area: icon;
-    display: block;
+    display: flex;
+    align-items: center;
+    --icon-size: 34.5px;
+    gap: calc(var(--icon-size) * 0.36);
+}
+
+.duly-brand .app-icon {
+    width: var(--icon-size);
+    height: auto;
+}
+
+.wordmark {
+    width: calc(var(--icon-size) * 1.42);
+    height: auto;
+    transform: translateY(calc(var(--icon-size) * 0.04));
 }
 
 .version {
