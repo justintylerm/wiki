@@ -17,7 +17,7 @@
     grid-area: icon;
     display: flex;
     align-items: center;
-    --icon-size: 34.5px;
+    --icon-size: 36.225px;
     gap: calc(var(--icon-size) * 0.36);
 }
 
