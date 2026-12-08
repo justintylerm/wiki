@@ -3,87 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Duly | Voice typing for Mac</title>
-    <meta name="description" content="Write emails, messages, and notes with your voice. Duly brings offline dictation in 26 languages to your Mac.">
-    <meta name="theme-color" content="#ffffff">
-    <link rel="canonical" href="https://justinmartin.wiki/duly/">
-    <link rel="icon" type="image/png" href="./assets/icon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&amp;display=swap">
-    <link rel="stylesheet" href="../src/styles.css">
-    <link rel="stylesheet" href="./duly.css?v=12">
+    <title>Duly has moved</title>
+    <link rel="canonical" href="https://justintylerm.github.io/duly-site/">
+    <script>
+        const destination = new URL(document.querySelector('link[rel="canonical"]').href);
+        destination.search = window.location.search;
+        destination.hash = window.location.hash;
+        window.location.replace(destination.href);
+    </script>
+    <meta http-equiv="refresh" content="0; url=https://justintylerm.github.io/duly-site/">
 </head>
 <body>
-    <main class="duly">
-        <div class="duly-brand">
-            <img class="app-icon" src="./assets/icon.png" width="50" height="50" alt="">
-            <img class="wordmark" src="./assets/wordmark.svg" width="71" height="34" alt="Duly">
-        </div>
-        <div class="intro">
-            <h1>
-                <span>Talk instead of typing.</span>
-                <span>Anywhere on your Mac.</span>
-                <span>Free alternative to</span>
-                <span>Superwhisper or Wispr Flow.</span>
-            </h1>
-            <div class="actions">
-                <a class="download" href="https://github.com/justintylerm/duly/releases/download/v1.9.4/Duly-1.9.4.dmg">
-                    <img src="./assets/apple.png" width="17" height="19" alt="">
-                    Download for macOS
-                </a>
-                <a class="github" href="https://github.com/justintylerm/duly">GitHub</a>
-            </div>
-        </div>
-        <div class="demo-area">
-            <figure class="demo-figure">
-                <figcaption class="photo-caption">For Apple silicon M1 or later</figcaption>
-                <picture>
-                    <source media="(max-width: 1240px) and (prefers-reduced-motion: no-preference)"
-                            srcset="./assets/demo-mobile.webp" type="image/webp">
-                    <img class="demo" src="./assets/demo-poster.webp?v=3" width="1920" height="1080"
-                         alt="Demo of Duly typing dictated text into a note">
-                </picture>
-                <template id="desktop-demo">
-                    <video class="demo" width="1920" height="1080" muted loop playsinline autoplay disablepictureinpicture disableremoteplayback
-                           poster="./assets/demo-poster.webp?v=3" aria-label="Demo of Duly typing dictated text into a note">
-                        <source src="./assets/demo.webm?v=3" type='video/webm; codecs="vp9"'>
-                        <source src="./assets/demo.mp4?v=3" type="video/mp4">
-                        <a href="./assets/demo.mp4?v=3">Watch the Duly demo</a>
-                    </video>
-                </template>
-            </figure>
-        </div>
-        <ul class="features" aria-label="Duly features">
-            <li><strong>Private</strong> your data never leaves your Mac</li>
-            <li><strong>Offline</strong> works without an internet connection</li>
-            <li><strong>Record</strong> push to talk, or tap to start and stop</li>
-            <li><strong>Multilingual</strong> 26 languages supported</li>
-            <li><strong>Free</strong> open source with no hidden caps</li>
-        </ul>
-        <a class="version" href="https://github.com/justintylerm/duly/releases/tag/v1.9.4" aria-label="Release notes for Duly version 1.9.4">v1.9.4</a>
-    </main>
-    <script>
-        const mobileLayout = window.matchMedia('(max-width: 1240px)');
-        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        const picture = document.querySelector('.demo-figure picture');
-        const desktopDemo = document.getElementById('desktop-demo');
-
-        function syncDemo() {
-            const showVideo = !mobileLayout.matches && !reducedMotion.matches;
-            if (picture.hidden === showVideo) return;
-            picture.hidden = showVideo;
-            if (showVideo) {
-                desktopDemo.before(desktopDemo.content.cloneNode(true));
-            } else {
-                const video = document.querySelector('video.demo');
-                video.pause();
-                video.remove();
-            }
-        }
-        mobileLayout.addEventListener('change', syncDemo);
-        reducedMotion.addEventListener('change', syncDemo);
-        syncDemo();
-    </script>
+    <p>Duly has moved to <a href="https://justintylerm.github.io/duly-site/">its own website</a>.</p>
 </body>
 </html>
