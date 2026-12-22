@@ -756,7 +756,10 @@ const nowPlaying = document.getElementById('now-playing');
                     const { track } = await response.json();
                     const song = track?.name?.trim();
                     const artist = track?.artist?.['#text']?.trim();
-                    if (song && artist) label = `“${song}” by ${artist}`;
+                    if (song && artist) {
+                        const status = track['@attr']?.nowplaying === 'true' ? 'Now playing' : 'Last played';
+                        label = `${status} “${song}” by ${artist}`;
+                    }
                 } catch (err) {
                     console.error('Last.fm fetch error:', err);
                 }
