@@ -749,24 +749,29 @@ const nowPlaying = document.getElementById('now-playing');
             async function fetchTrack() {
                 if (document.hidden || pending) return;
                 pending = true;
-                let label = '';
                 try {
                     const response = await fetch(feed, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
                     if (!response.ok) throw new Error(`HTTP ${response.status}`);
                     const { track } = await response.json();
                     const song = track?.name?.trim();
                     const artist = track?.artist?.['#text']?.trim();
-                    if (song && artist) {
-                        const status = track['@attr']?.nowplaying === 'true' ? 'Now playing' : 'Last played';
-                        label = `${status} “${song}” by ${artist}`;
+                    if (!song || !artist) return;
+
+                    const status = track['@attr']?.nowplaying === 'true' ? 'Now playing' : 'Last played';
+                    const label = `${status} “${song}” by ${artist}`;
+                    if (nowPlaying.textContent === label) return;
+
+                    if (nowPlaying.textContent) {
+                        nowPlaying.classList.add('is-changing');
+                        await Promise.allSettled(nowPlaying.getAnimations().map(animation => animation.finished));
                     }
-                } catch (err) {
-                    console.error('Last.fm fetch error:', err);
-                }
-                pending = false;
-                if (nowPlaying.textContent !== label) {
                     nowPlaying.textContent = label;
                     updateNowPlayingVisibility();
+                } catch (err) {
+                    console.error('Last.fm fetch error:', err);
+                } finally {
+                    nowPlaying.classList.remove('is-changing');
+                    pending = false;
                 }
             }
 

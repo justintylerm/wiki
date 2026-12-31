@@ -370,8 +370,18 @@
             color: var(--text-body);
             font-size: 12px;
             line-height: 1.6em;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.5s ease;
             z-index: 10;
+        }
+
+        .now-playing:empty,
+        .now-playing.is-changing {
+            opacity: 0;
+            transition-duration: 0.18s;
+        }
+
+        @starting-style {
+            .now-playing { opacity: 0; }
         }
 
         .now-playing.hidden,
